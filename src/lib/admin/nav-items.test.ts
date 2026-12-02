@@ -115,4 +115,13 @@ describe('Admin-Sidebar — Gliederung', () => {
     expect(funk).toMatchObject({ href: 'https://funk.example.invalid/senden', external: true });
     for (const i of [audioguide!, funk!]) expect(i.href).not.toMatch(/[?&]k=|token/i);
   });
+
+  it('führt das PDF-Werkzeug unter Werkzeuge, nur wenn eine Adresse da ist (Werkzeuge K1)', () => {
+    const mit = buildNavSections({ ...OPTS, pdfUrl: 'https://pdf.example.invalid' })
+      .find((s) => s.label === 'Werkzeuge')!.items.find((i) => i.label === 'PDF-Werkzeug');
+    expect(mit).toMatchObject({ href: 'https://pdf.example.invalid', icon: 'pdf', external: true });
+    const ohne = buildNavSections(OPTS)
+      .find((s) => s.label === 'Werkzeuge')!.items.find((i) => i.label === 'PDF-Werkzeug');
+    expect(ohne).toBeUndefined();
+  });
 });

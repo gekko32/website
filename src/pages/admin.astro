@@ -81,6 +81,8 @@ const grafanaUrl       = process.env.PROD_DOMAIN ? `https://grafana.${process.en
 // Führungsfunk und Audioguide (A72, 22.11.2026): ohne Schlüssel in der Adresse; die Anmeldung
 // übernimmt der Pocket-ID-Vorschalter vor funk.<domain>. Gleiche Adressen wie im Menü (Werkzeuge).
 const funkBase         = process.env.PROD_DOMAIN ? `https://funk.${process.env.PROD_DOMAIN}` : '';
+// PDF-Werkzeug (Stirling PDF, Werkzeuge Stufe 1), Anmeldung am Pocket-ID-Vorschalter von pdf.<domain>.
+const pdfUrl           = process.env.PROD_DOMAIN ? `https://pdf.${process.env.PROD_DOMAIN}` : '';
 const adminLinks = [
   { href: '/admin/inbox',                    label: 'Inbox',       icon: icons.inbox,    color: 'var(--brass)' },
   { href: '/admin/coaching/sessions',        label: 'Sessions',    icon: icons.clipboard, color: 'var(--brass)' },
@@ -97,6 +99,7 @@ const adminLinks = [
     { href: `${funkBase}/senden`,          label: 'Funk senden',        icon: icons.broadcast,  color: 'var(--brass)' },
     { href: `${funkBase}/guide/verwalten`, label: 'Audioguide pflegen', icon: icons.microphone, color: 'var(--brass)' },
   ] : []),
+  ...(pdfUrl ? [{ href: pdfUrl,              label: 'PDF-Werkzeug', icon: icons.pdf,     color: 'var(--brass)' }] : []),
   { href: '/admin/wissen',                   label: 'Wissensbasis', icon: icons.book,   color: 'var(--brass)' },
   ...(brainUrl ? [{ href: brainUrl,          label: 'Brain',        icon: icons.brain,  color: 'var(--brass)' }] : []),
 ];
