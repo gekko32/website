@@ -124,4 +124,13 @@ describe('Admin-Sidebar — Gliederung', () => {
       .find((s) => s.label === 'Werkzeuge')!.items.find((i) => i.label === 'PDF-Werkzeug');
     expect(ohne).toBeUndefined();
   });
+
+  it('führt die Live-Umfrage unter Werkzeuge, nur wenn eine Adresse da ist (Werkzeuge K1, Stufe 2)', () => {
+    const mit = buildNavSections({ ...OPTS, umfrageUrl: 'https://abstimmen.example.invalid' })
+      .find((s) => s.label === 'Werkzeuge')!.items.find((i) => i.label === 'Live-Umfrage');
+    expect(mit).toMatchObject({ href: 'https://abstimmen.example.invalid/events', icon: 'umfrage', external: true });
+    const ohne = buildNavSections(OPTS)
+      .find((s) => s.label === 'Werkzeuge')!.items.find((i) => i.label === 'Live-Umfrage');
+    expect(ohne).toBeUndefined();
+  });
 });

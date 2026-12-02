@@ -83,6 +83,8 @@ const grafanaUrl       = process.env.PROD_DOMAIN ? `https://grafana.${process.en
 const funkBase         = process.env.PROD_DOMAIN ? `https://funk.${process.env.PROD_DOMAIN}` : '';
 // PDF-Werkzeug (Stirling PDF, Werkzeuge Stufe 1), Anmeldung am Pocket-ID-Vorschalter von pdf.<domain>.
 const pdfUrl           = process.env.PROD_DOMAIN ? `https://pdf.${process.env.PROD_DOMAIN}` : '';
+// Live-Umfragen (Claper, Werkzeuge Stufe 2), Anmeldung direkt über Pocket ID.
+const umfrageUrl       = process.env.PROD_DOMAIN ? `https://abstimmen.${process.env.PROD_DOMAIN}/events` : '';
 const adminLinks = [
   { href: '/admin/inbox',                    label: 'Inbox',       icon: icons.inbox,    color: 'var(--brass)' },
   { href: '/admin/coaching/sessions',        label: 'Sessions',    icon: icons.clipboard, color: 'var(--brass)' },
@@ -100,6 +102,7 @@ const adminLinks = [
     { href: `${funkBase}/guide/verwalten`, label: 'Audioguide pflegen', icon: icons.microphone, color: 'var(--brass)' },
   ] : []),
   ...(pdfUrl ? [{ href: pdfUrl,              label: 'PDF-Werkzeug', icon: icons.pdf,     color: 'var(--brass)' }] : []),
+  ...(umfrageUrl ? [{ href: umfrageUrl,      label: 'Live-Umfrage', icon: icons.umfrage, color: 'var(--brass)' }] : []),
   { href: '/admin/wissen',                   label: 'Wissensbasis', icon: icons.book,   color: 'var(--brass)' },
   ...(brainUrl ? [{ href: brainUrl,          label: 'Brain',        icon: icons.brain,  color: 'var(--brass)' }] : []),
 ];

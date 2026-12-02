@@ -34,6 +34,8 @@ export interface NavOptions {
   funkUrl: string;
   /** Basis-URL des PDF-Werkzeugs (Stirling PDF, z. B. https://pdf.mentolder.de); leer = kein Eintrag. */
   pdfUrl?: string;
+  /** Basis-URL der Live-Umfragen (Claper, z. B. https://abstimmen.mentolder.de); leer = kein Eintrag. */
+  umfrageUrl?: string;
 }
 
 /**
@@ -45,7 +47,7 @@ export interface NavOptions {
  * bei BUILD_TARGET=prod aus dem Route-Manifest entfernt. Erreichbar sind sie über die
  * lokale SDLC-Console.
  */
-export function buildNavSections({ inboxPending, brettUrl, funkUrl, pdfUrl }: NavOptions): NavSection[] {
+export function buildNavSections({ inboxPending, brettUrl, funkUrl, pdfUrl, umfrageUrl }: NavOptions): NavSection[] {
   return [
     {
       items: [
@@ -130,6 +132,8 @@ export function buildNavSections({ inboxPending, brettUrl, funkUrl, pdfUrl }: Na
         { href: `${funkUrl}/senden`, label: 'Funk senden', icon: 'broadcast', external: true },
         // Werkzeuge Stufe 1 (02.12.2026): Anmeldung über Pocket ID am Vorschalter von pdf.
         ...(pdfUrl ? [{ href: pdfUrl, label: 'PDF-Werkzeug', icon: 'pdf', external: true }] : []),
+        // Werkzeuge Stufe 2: Claper meldet sich selbst bei Pocket ID an (Gruppe werkzeuge).
+        ...(umfrageUrl ? [{ href: `${umfrageUrl}/events`, label: 'Live-Umfrage', icon: 'umfrage', external: true }] : []),
       ],
     },
     {
