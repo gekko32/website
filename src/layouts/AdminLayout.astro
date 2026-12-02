@@ -20,6 +20,9 @@ const FUNK_URL = `${funkDomain.includes('localhost') ? 'http' : 'https'}://${fun
 // PDF-Werkzeug (Stirling PDF, Werkzeuge Stufe 1): PDF_DOMAIN, sonst brett.x → pdf.x.
 const pdfDomain = process.env.PDF_DOMAIN ?? brettDomain.replace(/^brett\./, 'pdf.');
 const PDF_URL = `${pdfDomain.includes('localhost') ? 'http' : 'https'}://${pdfDomain}`;
+// Live-Umfragen (Claper, Werkzeuge Stufe 2): UMFRAGE_DOMAIN, sonst brett.x → abstimmen.x.
+const umfrageDomain = process.env.UMFRAGE_DOMAIN ?? brettDomain.replace(/^brett\./, 'abstimmen.');
+const UMFRAGE_URL = `${umfrageDomain.includes('localhost') ? 'http' : 'https'}://${umfrageDomain}`;
 import PortalSidekick from '../components/PortalSidekick.svelte';
 import SessionExpiryWarning from '../components/SessionExpiryWarning.svelte';
 import { countPendingByType } from '../lib/messaging-db';
@@ -131,7 +134,7 @@ const brandWord = config.meta.siteTitle.replace(/\.de$/i, '').toLowerCase();
           </div>
         </a>
       </div>
-      <AdminSidebarNav brandWord={brandWord} isKore={isKore} inboxPending={inboxPending} brettUrl={BRETT_URL} funkUrl={FUNK_URL} pdfUrl={PDF_URL} path={path} />
+      <AdminSidebarNav brandWord={brandWord} isKore={isKore} inboxPending={inboxPending} brettUrl={BRETT_URL} funkUrl={FUNK_URL} pdfUrl={PDF_URL} umfrageUrl={UMFRAGE_URL} path={path} />
 
       <div style="padding:12px 16px; border-top:1px solid var(--admin-border); display:flex; flex-direction:column; gap:4px;">
         <!-- User badge -->
