@@ -32,6 +32,8 @@ export interface NavOptions {
   brettUrl: string;
   /** Basis-URL von Funk und Audioguide (z. B. https://funk.mentolder.de), ohne Schlüssel (A72). */
   funkUrl: string;
+  /** Basis-URL des PDF-Werkzeugs (Stirling PDF, z. B. https://pdf.mentolder.de); leer = kein Eintrag. */
+  pdfUrl?: string;
 }
 
 /**
@@ -43,7 +45,7 @@ export interface NavOptions {
  * bei BUILD_TARGET=prod aus dem Route-Manifest entfernt. Erreichbar sind sie über die
  * lokale SDLC-Console.
  */
-export function buildNavSections({ inboxPending, brettUrl, funkUrl }: NavOptions): NavSection[] {
+export function buildNavSections({ inboxPending, brettUrl, funkUrl, pdfUrl }: NavOptions): NavSection[] {
   return [
     {
       items: [
@@ -126,6 +128,8 @@ export function buildNavSections({ inboxPending, brettUrl, funkUrl }: NavOptions
         // A72 (22.11.2026): zwei getrennte Funktionen; Anmeldung über Pocket ID am Vorschalter von funk.
         { href: `${funkUrl}/guide/verwalten`, label: 'Audioguide', icon: 'headphones', external: true },
         { href: `${funkUrl}/senden`, label: 'Funk senden', icon: 'broadcast', external: true },
+        // Werkzeuge Stufe 1 (02.12.2026): Anmeldung über Pocket ID am Vorschalter von pdf.
+        ...(pdfUrl ? [{ href: pdfUrl, label: 'PDF-Werkzeug', icon: 'pdf', external: true }] : []),
       ],
     },
     {

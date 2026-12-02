@@ -8,14 +8,15 @@ interface Props {
   inboxPending: number;
   brettUrl: string;
   funkUrl: string;
+  pdfUrl?: string;
   path: string;
 }
 
-const { inboxPending, brettUrl, funkUrl, path } = Astro.props;
+const { inboxPending, brettUrl, funkUrl, pdfUrl, path } = Astro.props;
 
 // Definition liegt in src/lib/admin/nav-items.ts, damit der Guard sie importieren und
 // jeden href gegen REDIRECT_MAP auflösen kann (T003826). Diese Komponente rendert nur.
-const navSections = buildNavSections({ inboxPending, brettUrl, funkUrl });
+const navSections = buildNavSections({ inboxPending, brettUrl, funkUrl, pdfUrl });
 ---
 
 <nav style="flex:1; overflow-y:auto; padding:16px 0; display:flex; flex-direction:column;">
