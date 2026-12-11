@@ -9,7 +9,7 @@ export const getStaticPaths = (DePage as unknown as { getStaticPaths?: GetStatic
 // nach Stream-Start und endete als HTTP 200 mit "Internal server error" (z. B. /en/faq).
 const services = await getEffectiveServices().catch(() => []);
 if (!services.some((s) => !s.hidden && s.slug === Astro.params.service)) {
-  return Astro.redirect('/404');
+  return Astro.rewrite('/404'); // Status 404 statt Umleitung (Befund M5)
 }
 ---
 <DePage />

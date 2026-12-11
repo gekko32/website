@@ -9,7 +9,7 @@ const { slug } = Astro.params;
 const geschichten = getGeschichten(BRAND_ID);
 const index = geschichten.findIndex((g) => g.slug === slug);
 if (BRAND_ID !== 'mentolder' || index === -1) {
-  return Astro.redirect('/404');
+  return Astro.rewrite('/404'); // Status 404 statt Umleitung (Befund M5)
 }
 const g = geschichten[index];
 const naechste = geschichten[(index + 1) % geschichten.length];

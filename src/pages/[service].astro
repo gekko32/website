@@ -30,7 +30,7 @@ const backHref = isMentolder ? '/#hilfe' : '/leistungen';
 const backLabel = isMentolder ? 'Wobei ich helfe' : 'Alle Leistungen';
 
 if (!svc) {
-  return Astro.redirect('/404');
+  return Astro.rewrite('/404'); // Status 404 statt Umleitung (Befund M5)
 }
 
 const pc = svc.pageContent;

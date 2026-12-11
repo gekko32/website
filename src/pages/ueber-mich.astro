@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import CallToAction from '../components/CallToAction.svelte';
 import { config } from '../config/index';
 import { getEffectiveUebermich, getEffectiveStammdaten, bundleSeo } from '../lib/content';
-import { getSiteSetting, getSeoTitle, getSeoOgImage } from '../lib/website-db';
+import { getSiteSetting, getSeoTitle, getSeoOgImage, getSeoMeta } from '../lib/website-db';
 
 const BRAND_ID = process.env.BRAND_ID ?? process.env.BRAND ?? 'mentolder';
 const isMassage = BRAND_ID === 'massage';
@@ -20,7 +20,7 @@ const seoTitle = isMassage
   : (getSeoTitle(BRAND_ID, 'ueber-mich') ?? `Gerald Korczewski – Coach, Mentor & KI-Pionier`);
 const seoDesc = isMassage
   ? (massageSeo?.descriptions['ueber-mich'] ?? 'Die Inhaberin der Massagepraxis Vögelsen stellt sich vor.')
-  : (await getSiteSetting(BRAND_ID, 'seo_meta_desc_ueber-mich').catch(() => null) ?? `Über ${sName} – ${config.legal.tagline}`);
+  : (getSeoMeta(BRAND_ID, 'ueber-mich').description ?? await getSiteSetting(BRAND_ID, 'seo_meta_desc_ueber-mich').catch(() => null) ?? `Über ${sName} – ${config.legal.tagline}`);
 const seoOgImage = isMassage ? null : getSeoOgImage(BRAND_ID, 'ueber-mich');
 ---
 

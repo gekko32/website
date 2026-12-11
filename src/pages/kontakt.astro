@@ -6,7 +6,7 @@ import BookingForm from '../components/BookingForm.svelte';
 import { websiteLeistungen } from '../lib/billing-leistungen';
 import { config } from '../config/index';
 import { getEffectiveKontakt, getEffectiveStammdaten } from '../lib/content';
-import { getSiteSetting, getSeoOgImage } from '../lib/website-db';
+import { getSiteSetting, getSeoOgImage, getSeoMeta } from '../lib/website-db';
 import { getLocaleFromUrl, type Locale } from '../i18n/index';
 import { massagePriceLabel } from '../lib/massage-pricing';
 
@@ -57,8 +57,10 @@ const initialStart = Astro.url.searchParams.get('start') ?? '';
 const initialEnd   = Astro.url.searchParams.get('end')   ?? '';
 const slotPreview  = rawMode === 'termin' && initialDate && initialStart;
 
-const seoTitle = await getSiteSetting(BRAND_ID, 'seo_title_kontakt').catch(() => null) ?? 'Kontakt | mentolder.de';
-const seoDesc  = await getSiteSetting(BRAND_ID, 'seo_meta_desc_kontakt').catch(() => null)
+// SEO: seo.json (Admin → SEO) > alter Datenbankwert > Standardtext.
+const seoMeta = getSeoMeta(BRAND_ID, 'kontakt');
+const seoTitle = seoMeta.title ?? await getSiteSetting(BRAND_ID, 'seo_title_kontakt').catch(() => null) ?? 'Kontakt | mentolder.de';
+const seoDesc  = seoMeta.description ?? await getSiteSetting(BRAND_ID, 'seo_meta_desc_kontakt').catch(() => null)
   ?? 'Nehmen Sie Kontakt auf. Kostenloses Erstgespräch vereinbaren – kein Verkaufsdruck.';
 const seoOgImage = getSeoOgImage(BRAND_ID, 'kontakt');
 ---

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { entwurfLaden, entwurfMerken } from '../../../lib/admin-entwurf';
   import type { FaqItem } from '../../../lib/website-db';
 
   let { initialData }: { initialData: FaqItem[] } = $props();
@@ -10,18 +11,14 @@
   // bot-PR takes ~10 min to land on the public site; if the editor
   // closes the tab during that window we restore the unsaved draft.
   const DRAFT_KEY = 'admin.draft.faq';
-  if (typeof window !== 'undefined') {
-    const draft = localStorage.getItem(DRAFT_KEY);
-    if (draft) {
-      try {
-        const parsed = JSON.parse(draft) as FaqItem[];
-        if (Array.isArray(parsed) && parsed.length) items = parsed;
-      } catch { /* ignore corrupt drafts */ }
-    }
+  // Entwurf nur, wenn er auf dem gerade veröffentlichten Stand beruht (Vorfall 14.11.2026, lib/admin-entwurf).
+  const ENTWURF_BASIS = JSON.stringify(items);
+  {
+    const entwurf = entwurfLaden<typeof items>(DRAFT_KEY, ENTWURF_BASIS);
+    if (entwurf !== null) items = entwurf;
   }
   $effect(() => {
-    if (typeof window === 'undefined') return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(items)); } catch { /* quota / private mode */ }
+    entwurfMerken(DRAFT_KEY, ENTWURF_BASIS, JSON.stringify(items));
   });
 
   async function save() {

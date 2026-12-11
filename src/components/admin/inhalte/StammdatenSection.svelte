@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { entwurfLaden, entwurfMerken } from '../../../lib/admin-entwurf';
   import type { Stammdaten } from '../../../content-schema';
 
   let { initialData }: { initialData: Stammdaten } = $props();
@@ -8,18 +9,14 @@
 
   // T001490 Task 7: localStorage draft for publish-latency safety.
   const DRAFT_KEY = 'admin.draft.stammdaten';
-  if (typeof window !== 'undefined') {
-    const draft = localStorage.getItem(DRAFT_KEY);
-    if (draft) {
-      try {
-        const parsed = JSON.parse(draft) as Stammdaten;
-        if (parsed && typeof parsed === 'object') data = parsed;
-      } catch { /* ignore corrupt drafts */ }
-    }
+  // Entwurf nur, wenn er auf dem gerade veröffentlichten Stand beruht (Vorfall 14.11.2026, lib/admin-entwurf).
+  const ENTWURF_BASIS = JSON.stringify(data);
+  {
+    const entwurf = entwurfLaden<typeof data>(DRAFT_KEY, ENTWURF_BASIS);
+    if (entwurf !== null) data = entwurf;
   }
   $effect(() => {
-    if (typeof window === 'undefined') return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch { /* quota */ }
+    entwurfMerken(DRAFT_KEY, ENTWURF_BASIS, JSON.stringify(data));
   });
 
   async function save() {
