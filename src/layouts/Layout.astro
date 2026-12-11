@@ -10,7 +10,7 @@ import CookieConsent from '../components/CookieConsent.svelte';
 import '../styles/global.css';
 import fontsCssUrl from '../styles/fonts.css?url';
 import { config } from '../config/index';
-import { getEffectiveNavigation } from '../lib/content';
+import { getEffectiveNavigation, getEffectiveStammdaten } from '../lib/content';
 import { t, type Locale } from '../i18n/index';
 import { getLocaleFromUrl } from '../i18n/index';
 import { siteOrigin } from '../lib/site-origin';
@@ -27,8 +27,11 @@ interface Props {
 const { title, rawTitle = false, description = config.meta.siteDescription, brand, ogImage } = Astro.props;
 const locale: Locale = (Astro.locals.locale as Locale) ?? getLocaleFromUrl(Astro.url);
 const isKore = brand === 'korczewski-kore';
-const pageTitle = rawTitle ? title : `${title} | ${config.meta.siteTitle}`;
-const effectiveOgImage = ogImage || (isKore ? '/brand/korczewski/og-image.png' : '/brand/mentolder/og-image.png');
+// Keine doppelte Endung („Kontakt | mentolder.de | mentolder“), wenn der Titel die Marke schon nennt.
+const pageTitle = rawTitle || title.toLowerCase().includes(config.meta.siteTitle.toLowerCase())
+  ? title
+  : `${title} | ${config.meta.siteTitle}`;
+const ogImagePfad = ogImage || (isKore ? '/brand/korczewski/og-image.png' : '/brand/mentolder/og-image.png');
 const effectiveNav = await getEffectiveNavigation().catch(() => null);
 const navLinks = effectiveNav
   ? [...effectiveNav].sort((a, b) => a.order - b.order).map(n => ({ label: n.label, href: n.href }))
@@ -39,6 +42,31 @@ const basePath = locale === 'en' ? pathname.replace(/^\/en/, '') || '/' : pathna
 const enPath = basePath === '/' ? '/en/' : `/en${basePath}`;
 const dePath = basePath;
 const siteDomain = siteOrigin();
+// Vorschaubild mit voller Adresse (LinkedIn & Co. lesen relative Pfade nicht zuverlässig).
+const effectiveOgImage = ogImagePfad.startsWith('/') && siteDomain ? `${siteDomain}${ogImagePfad}` : ogImagePfad;
+const canonicalUrl = siteDomain && pathname !== '/404' ? `${siteDomain}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}` : null;
+// mentolder hat keine gepflegte englische Fassung: keine hreflang-Verweise (/en leitet auf Deutsch um).
+const BRAND_ID = process.env.BRAND_ID ?? process.env.BRAND ?? 'mentolder';
+const isMentolder = BRAND_ID === 'mentolder' && !isKore;
+const zeigeHreflang = !isMentolder;
+// Anbieter-Angaben als strukturierte Daten, nur auf der Startseite von mentolder.
+let anbieterSchema: string | null = null;
+if (isMentolder && pathname === '/' && siteDomain) {
+  const sd = await getEffectiveStammdaten().catch(() => null);
+  const name = sd?.name || config.contact.name || 'Gerald Korczewski';
+  anbieterSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: 'mentolder',
+    url: `${siteDomain}/`,
+    image: effectiveOgImage,
+    description,
+    ...(sd?.email ? { email: sd.email } : {}),
+    ...(sd?.phone ? { telephone: sd.phone } : {}),
+    areaServed: ['Lüneburg', 'Hamburg'],
+    founder: { '@type': 'Person', name, ...(sd?.role ? { jobTitle: sd.role } : {}) },
+  }).replace(/</g, '\\u003c');
+}
 ---
 
 <!doctype html>
@@ -47,9 +75,11 @@ const siteDomain = siteOrigin();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <link rel="alternate" hreflang="de" href={`${siteDomain}${dePath}`} />
-    <link rel="alternate" hreflang="en" href={`${siteDomain}${enPath}`} />
-    <link rel="alternate" hreflang="x-default" href={`${siteDomain}${dePath}`} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {zeigeHreflang && <link rel="alternate" hreflang="de" href={`${siteDomain}${dePath}`} />}
+    {zeigeHreflang && <link rel="alternate" hreflang="en" href={`${siteDomain}${enPath}`} />}
+    {zeigeHreflang && <link rel="alternate" hreflang="x-default" href={`${siteDomain}${dePath}`} />}
+    {anbieterSchema && <script type="application/ld+json" set:html={anbieterSchema} />}
     {isKore ? (
       <>
         <link rel="icon" type="image/svg+xml" href="/brand/korczewski/favicon.svg" />

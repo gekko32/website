@@ -7,11 +7,23 @@ const ALTE_SEITEN: Record<string, string> = {
   '/coaching': '/fuehrung-persoenlichkeit',
   '/beratung': '/kleine-unternehmen',
   '/50plus-digital': '/',
+  '/ki-transition': '/kleine-unternehmen',
 };
 
 export function weiterleitungFuer(brand: string, pfad: string): string | null {
   if (brand !== 'mentolder') return null;
   return ALTE_SEITEN[pfad] ?? null;
+}
+
+/**
+ * mentolder hat keine gepflegte englische Fassung (Befund M3, 11.12.2026):
+ * /en und /en/… leiten dauerhaft auf die deutsche Seite. Andere Marken: null.
+ */
+export function englischUmleitung(brand: string, pfad: string): string | null {
+  if (brand !== 'mentolder') return null;
+  if (pfad !== '/en' && !pfad.startsWith('/en/')) return null;
+  const rest = pfad.slice(3).replace(/\/+$/, '');
+  return rest || '/';
 }
 
 export interface Anliegen { value: string; label: string }

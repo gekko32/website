@@ -6,7 +6,7 @@ import { getGeschichten } from '../../lib/auftritt';
 const BRAND_ID = process.env.BRAND_ID ?? process.env.BRAND ?? 'mentolder';
 const geschichten = getGeschichten(BRAND_ID);
 if (BRAND_ID !== 'mentolder' || geschichten.length === 0) {
-  return Astro.redirect('/404');
+  return Astro.rewrite('/404'); // Status 404 statt Umleitung (Befund M5)
 }
 ---
 

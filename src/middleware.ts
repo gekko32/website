@@ -3,13 +3,16 @@ import { getLocaleFromCookie, defaultLocale, type Locale } from './i18n/index';
 import { loggingMiddleware } from './middleware/logging';
 import { resolveRedirect } from './middleware/redirect-map';
 import { testschnittstelleGesperrt } from './lib/billing-testschutz';
+import { englischUmleitung } from './lib/auftritt-wege';
 
 const VALID_LOCALES: Locale[] = ['de', 'en'];
 
 const localeMiddleware = defineMiddleware(async (context, next) => {
   const cookieHeader = context.request.headers.get('cookie') ?? undefined;
   const cookieLocale = getLocaleFromCookie(cookieHeader);
-  const locale = cookieLocale && VALID_LOCALES.includes(cookieLocale) ? cookieLocale : defaultLocale;
+  const brand = process.env.BRAND_ID ?? process.env.BRAND ?? 'mentolder';
+  // mentolder: nur Deutsch (Befund M3); ein altes locale-Cookie schaltet nichts mehr um.
+  const locale = brand !== 'mentolder' && cookieLocale && VALID_LOCALES.includes(cookieLocale) ? cookieLocale : defaultLocale;
   context.locals.locale = locale;
   return next();
 });
@@ -17,6 +20,9 @@ const localeMiddleware = defineMiddleware(async (context, next) => {
 const redirectMiddleware = defineMiddleware(async (context, next) => {
   const target = resolveRedirect(context.url.pathname);
   if (target) return context.redirect(target, 301);
+  const brand = process.env.BRAND_ID ?? process.env.BRAND ?? 'mentolder';
+  const deutsch = englischUmleitung(brand, context.url.pathname);
+  if (deutsch) return context.redirect(deutsch, 301);
   return next();
 });
 
